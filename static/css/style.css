@@ -1,0 +1,50 @@
+body {
+    background: #F5F0E7;
+    color: #252525;
+}
+
+.dark {
+    background: #080808;
+    color: #F5F0E7;
+}
+
+.gold,
+.dark a {
+    color: #D9AE68;
+    text-decoration: none;
+}
+
+.btn-gold,
+.dark .btn-gold {
+    background: #D9AE68;
+    color: #080808;
+}
+
+.hero {
+    padding: 64px 0;
+}
+
+.watch-img {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.brand-box {
+    border: 1px solid #D9AE68;
+    padding: 16px;
+    text-align: center;
+}
+
+.promo {
+    background: #252525;
+    color: #F5F0E7;
+    padding: 48px 16px;
+}
+
+.site-logo {
+    height: 55px;
+    width: auto;
+    object-fit: contain;
+}

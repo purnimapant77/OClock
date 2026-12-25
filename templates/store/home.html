@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header class="dark hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-md-6">
+                <h1>Discover Your Time.</h1>
+                <p>Watches for work, sport and every day.</p>
+                <a href="#new" class="btn btn-gold">Shop watches</a>
+            </div>
+            {% for p in products|slice:":2" %}
+                {% if p.image %}
+                <div class="col-6 col-md-3">
+                    <img src="{{ p.image.url }}" alt="{{ p.name }}" class="watch-img">
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</header>
+
+<section class="container mt-5">
+    <h2 class="mb-4">Featured brands</h2>
+    <div class="row g-3">
+        {% for brand in brands %}
+        <div class="col-6 col-md">
+            <div class="brand-box">{{ brand.name }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="container mt-5" id="new">
+    <h2 class="mb-4">New arrivals</h2>
+    <div class="row g-4">
+        {% for p in products %}
+        <div class="col-6 col-md-3">
+            {% if p.image %}
+                <img src="{{ p.image.url }}" alt="{{ p.name }}" class="watch-img">
+            {% else %}
+                <div class="watch-img d-flex align-items-center justify-content-center text-muted">No image</div>
+            {% endif %}
+            <h3 class="h6 mt-2 mb-0">{{ p.name }}</h3>
+            <small>{{ p.brand.name }}</small>
+            <p class="fw-bold">Rs. {{ p.price }}</p>
+        </div>
+        {% empty %}
+        <p>No watches added yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="promo text-center mt-5">
+    <h2>Find the watch that fits you</h2>
+    <p>Browse Casio, Titan, Fossil, Seiko and Fastrack.</p>
+    <a href="#new" class="btn btn-gold">See new arrivals</a>
+</section>
+{% endblock %}
