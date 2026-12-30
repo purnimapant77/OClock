@@ -1,0 +1,35 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+{% endblock %}
+
+{% block title %}Shop Watches | O'Clock{% endblock %}
+
+{% block content %}
+
+<section class="shop-page">
+
+    <div class="shop-banner">
+        <div class="container">
+            <p>EXPLORE OUR COLLECTION</p>
+            <h1>Shop Our Watches</h1>
+            <p>Find the perfect watch that matches your style.</p>
+        </div>
+    </div>
+
+    <div class="container shop-container">
+
+        <div class="shop-heading">
+            <h2>Our Collection</h2>
+            <p>Discover watches crafted for every moment.</p>
+        </div>
+
+        <!-- Filters and products will go here -->
+
+    </div>
+
+</section>
+
+{% endblock %}

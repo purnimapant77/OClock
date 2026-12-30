@@ -1,0 +1,43 @@
+
+/* Shop Page */
+
+.shop-page {
+    background: #F5F0E7;
+    min-height: 100vh;
+}
+
+.shop-banner {
+    background: #EAD7BF;
+    padding: 65px 0;
+    text-align: center;
+}
+
+.shop-banner h1 {
+    color: #35312D;
+    font-size: 42px;
+    font-weight: 600;
+    margin: 12px 0;
+}
+
+.shop-banner p {
+    color: #6B5B4B;
+}
+
+.shop-heading {
+    text-align: center;
+    margin: 55px 0 35px;
+}
+
+.shop-heading h2 {
+    color: #35312D;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.shop-heading p {
+    color: #766B60;
+}
+
+.shop-container {
+    padding-bottom: 65px;
+}

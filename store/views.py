@@ -40,3 +40,27 @@ def home(request):
     }
 
     return render(request, 'store/home.html', context)
+
+
+def shop(request):
+    products = Product.objects.filter(
+        is_active=True
+    ).select_related(
+        'brand', 'category'
+    ).order_by('name')
+
+    brands = Brand.objects.filter(
+        is_active=True
+    ).order_by('name')
+
+    categories = Category.objects.filter(
+        is_active=True
+    ).order_by('name')
+
+    context = {
+        'products': products,
+        'brands': brands,
+        'categories': categories,
+    }
+
+    return render(request, 'store/shop.html', context)
