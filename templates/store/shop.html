@@ -1,16 +1,18 @@
 
 {% extends 'base.html' %}
 {% load static %}
+
+{% block title %}Shop Watches | O'Clock{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/shop.css' %}">
 {% endblock %}
-
-{% block title %}Shop Watches | O'Clock{% endblock %}
 
 {% block content %}
 
 <section class="shop-page">
 
+    <!-- SHOP BANNER -->
     <div class="shop-banner">
         <div class="container">
             <p>EXPLORE OUR COLLECTION</p>
@@ -19,14 +21,229 @@
         </div>
     </div>
 
+
+    <!-- SHOP CONTENT -->
     <div class="container shop-container">
 
-        <div class="shop-heading">
-            <h2>Our Collection</h2>
-            <p>Discover watches crafted for every moment.</p>
-        </div>
+        <form method="GET" action="{% url 'shop' %}">
 
-        <!-- Filters and products will go here -->
+            <div class="shop-layout">
+
+                <!-- LEFT: FILTER SIDEBAR -->
+                <aside class="shop-sidebar">
+
+                    <!-- BRAND FILTER -->
+                    <div class="filter-section">
+
+                        <h3>Filter by Brand</h3>
+
+                        {% for brand in brands %}
+
+                        <label class="filter-option">
+
+                            <input type="checkbox"
+                                   name="brand"
+                                   value="{{ brand.id }}"
+                                   {% if brand.id|stringformat:"s" in selected_brands %}checked{% endif %}>
+
+                            {{ brand.name }}
+
+                        </label>
+
+                        {% empty %}
+
+                        <p>No brands available.</p>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- CATEGORY FILTER -->
+                    <div class="filter-section">
+
+                        <h3>Filter by Category</h3>
+
+                        {% for category in categories %}
+
+                        <label class="filter-option">
+
+                            <input type="checkbox"
+                                   name="category"
+                                   value="{{ category.id }}"
+                                   {% if category.id|stringformat:"s" in selected_categories %}checked{% endif %}>
+
+                            {{ category.name }}
+
+                        </label>
+
+                        {% empty %}
+
+                        <p>No categories available.</p>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- PRICE FILTER -->
+                    <div class="filter-section">
+
+                        <h3>Price Range</h3>
+
+                        <label class="filter-option">
+                            <input type="radio"
+                                   name="price"
+                                   value="all"
+                                   {% if selected_price == 'all' %}checked{% endif %}>
+                            All Prices
+                        </label>
+
+                        <label class="filter-option">
+                            <input type="radio"
+                                   name="price"
+                                   value="10000"
+                                   {% if selected_price == '10000' %}checked{% endif %}>
+                            Under NPR 10,000
+                        </label>
+
+                        <label class="filter-option">
+                            <input type="radio"
+                                   name="price"
+                                   value="20000"
+                                   {% if selected_price == '20000' %}checked{% endif %}>
+                            NPR 10,000 – 20,000
+                        </label>
+
+                        <label class="filter-option">
+                            <input type="radio"
+                                   name="price"
+                                   value="40000"
+                                   {% if selected_price == '40000' %}checked{% endif %}>
+                            NPR 20,000 – 40,000
+                        </label>
+
+                        <label class="filter-option">
+                            <input type="radio"
+                                   name="price"
+                                   value="above"
+                                   {% if selected_price == 'above' %}checked{% endif %}>
+                            Above NPR 40,000
+                        </label>
+
+                    </div>
+
+
+                    <!-- APPLY FILTER BUTTON -->
+                    <button type="submit" class="apply-filter-btn">
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'shop' %}" class="clear-filter-btn">
+                        Clear All Filters
+                    </a>
+
+                </aside>
+
+
+                <!-- RIGHT: PRODUCT COLLECTION -->
+                <main class="shop-products">
+
+                    <!-- PRODUCT TOOLBAR -->
+                    <div class="product-toolbar">
+
+                        <p>
+                            Showing {{ products|length }} products
+                        </p>
+
+                        <select name="sort"
+                                class="shop-sort"
+                                onchange="this.form.submit()">
+
+                            <option value="name"
+                                {% if selected_sort == 'name' %}selected{% endif %}>
+                                Sort by: Name
+                            </option>
+
+                            <option value="price_low"
+                                {% if selected_sort == 'price_low' %}selected{% endif %}>
+                                Price: Low to High
+                            </option>
+
+                            <option value="price_high"
+                                {% if selected_sort == 'price_high' %}selected{% endif %}>
+                                Price: High to Low
+                            </option>
+
+                            <option value="newest"
+                                {% if selected_sort == 'newest' %}selected{% endif %}>
+                                Newest First
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- PRODUCT GRID -->
+                    <div class="shop-product-grid">
+
+                        {% for product in products %}
+
+                        <div class="shop-product-card">
+
+                            <div class="shop-product-image">
+
+                                {% if product.image %}
+
+                                <img src="{{ product.image.url }}"
+                                     alt="{{ product.name }}">
+
+                                {% else %}
+
+                                <i class="bi bi-watch"></i>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="shop-product-info">
+
+                                <p class="product-brand">
+                                    {{ product.brand.name }}
+                                </p>
+
+                                <h3>{{ product.name }}</h3>
+
+                                <p class="product-price">
+                                    NPR {{ product.price }}
+                                </p>
+
+                                <button type="button" class="add-cart-btn">
+                                    <i class="bi bi-cart-plus"></i>
+                                    Add to Cart
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        {% empty %}
+
+                        <p class="no-products">
+                            No watches match your selected filters.
+                        </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </main>
+
+            </div>
+
+        </form>
 
     </div>
 
