@@ -1,55 +1,276 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<header class="dark hero">
+
+<!-- HERO SECTION -->
+<section class="hero-section">
     <div class="container">
-        <div class="row align-items-center g-4">
-            <div class="col-md-6">
-                <h1>Discover Your Time.</h1>
-                <p>Watches for work, sport and every day.</p>
-                <a href="#new" class="btn btn-gold">Shop watches</a>
-            </div>
-            {% for p in products|slice:":2" %}
-                {% if p.image %}
-                <div class="col-6 col-md-3">
-                    <img src="{{ p.image.url }}" alt="{{ p.name }}" class="watch-img">
+        <div class="row align-items-center">
+
+            <!-- Hero Text -->
+            <div class="col-lg-6 hero-content">
+
+                <p class="hero-subtitle">
+                    TIMELESS ELEGANCE
+                    <span></span>
+                </p>
+
+                <h1>
+                    Discover <em>Your</em> Time.
+                </h1>
+
+                <p class="hero-description">
+                    Watches for work, sport and every day.
+                </p>
+
+                <a href="#featured-watches" class="hero-button">
+                    Explore Collection
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+                <div class="hero-dots">
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
                 </div>
-                {% endif %}
+
+            </div>
+
+            <!-- Hero Image -->
+            <div class="col-lg-6">
+                <div class="hero-image">
+                    <img
+                        src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85"
+                        alt="Elegant wristwatch"
+                    >
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- FEATURED BRANDS -->
+<section class="featured-brands-section">
+    <div class="container">
+
+        <div class="section-heading">
+            <span></span>
+            <h2>Featured Brands</h2>
+            <span></span>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+
+            {% for brand in brands %}
+            <div class="col-6 col-md">
+                <a href="#" class="brand-card">
+
+                    {% if brand.logo %}
+                        <img src="{{ brand.logo.url }}"
+                             alt="{{ brand.name }}">
+                    {% else %}
+                        <span>{{ brand.name }}</span>
+                    {% endif %}
+
+                </a>
+            </div>
+            {% empty %}
+                <p class="text-center">No brands available.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- FEATURED WATCHES -->
+<section class="featured-watches-section" id="featured-watches">
+    <div class="container">
+
+        <div class="section-heading">
+            <span></span>
+            <h2>Featured Watches</h2>
+            <span></span>
+        </div>
+
+        <div class="row g-4">
+
+            {% for p in products|slice:":3" %}
+            <div class="col-md-6 col-lg-4">
+
+                <div class="product-card">
+
+                    <!-- Product Image -->
+                    <div class="product-image">
+                        {% if p.image %}
+                            <img src="{{ p.image.url }}"
+                                 alt="{{ p.name }}">
+                        {% else %}
+                            <div class="no-product-image">
+                                <i class="bi bi-watch"></i>
+                                <span>Image coming soon</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Product Information -->
+                    <div class="product-info">
+
+                        <h3>{{ p.name }}</h3>
+
+                        <p class="product-brand">
+                            {{ p.brand.name }}
+                        </p>
+
+                        <p class="product-price">
+                            Rs. {{ p.price|floatformat:0 }}
+                        </p>
+
+                        <a href="#" class="add-cart-button">
+                            <i class="bi bi-cart-plus"></i>
+                            Add to Cart
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+            {% empty %}
+                <p class="text-center">No watches available yet.</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- SEARCH SECTION -->
+<section class="watch-search-section" id="watch-search">
+    <div class="container">
+
+        <div class="search-heading">
+            <h2>Find Your Perfect Watch</h2>
+            <p>Explore our collection and find the right one for you.</p>
+        </div>
+
+        <form method="GET" action="{% url 'home' %}"
+              class="watch-search-form">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by watch name or brand..."
+                aria-label="Search watches"
+            >
+
+            <button type="submit">Search</button>
+
+        </form>
+
+        {% if search_query %}
+            <div class="search-results">
+                <h3>
+                    Search results for "{{ search_query }}"
+                </h3>
+
+                <div class="row g-4">
+
+                    {% for p in search_results %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="product-card">
+
+                            <div class="product-image">
+                                {% if p.image %}
+                                    <img src="{{ p.image.url }}"
+                                         alt="{{ p.name }}">
+                                {% else %}
+                                    <div class="no-product-image">
+                                        <i class="bi bi-watch"></i>
+                                        <span>Image coming soon</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="product-info">
+                                <h3>{{ p.name }}</h3>
+                                <p class="product-brand">{{ p.brand.name }}</p>
+                                <p class="product-price">
+                                    Rs. {{ p.price|floatformat:0 }}
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    {% empty %}
+                        <p class="text-center">
+                            No watches found. Try another search.
+                        </p>
+                    {% endfor %}
+
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+
+<section class="shop-category-section" id="shop-by-category">
+    <div class="container">
+
+        <div class="section-heading">
+            <span></span>
+            <h2>Shop by Category</h2>
+            <span></span>
+        </div>
+
+        <p class="category-subtitle">
+            Explore watches that match your style.
+        </p>
+
+        <div class="row g-4 justify-content-center">
+            {% for category in categories %}
+            <div class="col-6 col-md-4 col-lg">
+                <a href="#" class="category-card">
+
+                    <div class="category-image">
+                        {% if category.image %}
+                            <img src="{{ category.image.url }}"
+                                 alt="{{ category.name }}">
+                        {% else %}
+                            <div class="category-image-placeholder">
+                                <i class="bi bi-watch"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="category-info">
+                        <h3>{{ category.name }}</h3>
+                        <span>
+                            Explore Collection
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </div>
+
+                </a>
+            </div>
+            {% empty %}
+                <p class="text-center">No categories available yet.</p>
             {% endfor %}
         </div>
-    </div>
-</header>
 
-<section class="container mt-5">
-    <h2 class="mb-4">Featured brands</h2>
-    <div class="row g-3">
-        {% for brand in brands %}
-        <div class="col-6 col-md">
-            <div class="brand-box">{{ brand.name }}</div>
-        </div>
-        {% endfor %}
     </div>
 </section>
 
-<section class="container mt-5" id="new">
-    <h2 class="mb-4">New arrivals</h2>
-    <div class="row g-4">
-        {% for p in products %}
-        <div class="col-6 col-md-3">
-            {% if p.image %}
-                <img src="{{ p.image.url }}" alt="{{ p.name }}" class="watch-img">
-            {% else %}
-                <div class="watch-img d-flex align-items-center justify-content-center text-muted">No image</div>
-            {% endif %}
-            <h3 class="h6 mt-2 mb-0">{{ p.name }}</h3>
-            <small>{{ p.brand.name }}</small>
-            <p class="fw-bold">Rs. {{ p.price }}</p>
-        </div>
-        {% empty %}
-        <p>No watches added yet.</p>
-        {% endfor %}
-    </div>
-</section>
+
 
 <section class="promo text-center mt-5">
     <h2>Find the watch that fits you</h2>
