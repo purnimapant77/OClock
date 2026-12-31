@@ -252,3 +252,42 @@
     text-decoration: underline;
     font-size: 13px;
 }
+
+.out-stock-btn {
+    width: 100%;
+    padding: 10px;
+    background: #E5DED5;
+    color: #81786E;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 5px;
+    cursor: not-allowed;
+}
+
+.shop-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin-top: 35px;
+    padding: 15px;
+}
+
+.shop-pagination a {
+    color: #35312D;
+    text-decoration: none;
+    background: #EAD7BF;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.shop-pagination a:hover {
+    background: #D9AE68;
+}
+
+.shop-pagination span {
+    color: #766B60;
+    font-size: 14px;
+}

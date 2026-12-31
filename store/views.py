@@ -2,6 +2,7 @@
 from django.shortcuts import render
 from django.db.models import Q
 from .models import Product, Brand, Category
+from django.core.paginator import Paginator
 
 
 def home(request):
@@ -102,8 +103,15 @@ def shop(request):
     else:
         products = products.order_by('name')
 
+    paginator = Paginator(products, 8)
+
+    page_number = request.GET.get('page')
+
+    page_obj = paginator.get_page(page_number)
+
     context = {
-        'products': products,
+        'products': page_obj,
+        'page_obj': page_obj,
         'brands': brands,
         'categories': categories,
         'selected_brands': selected_brands,
