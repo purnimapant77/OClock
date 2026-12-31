@@ -28,5 +28,10 @@ urlpatterns = [
         name='logout'
     ),
     path('profile/', views.profile, name='profile'),
+    path(
+        'search-suggestions/',
+        views.search_suggestions,
+        name='search_suggestions'
+    ),
 ]
 

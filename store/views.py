@@ -14,6 +14,8 @@ from .forms import CustomerRegistrationForm
 
 from django.contrib.auth.decorators import login_required
 
+from django.http import JsonResponse
+
 
 def home(request):
     products = Product.objects.filter(
@@ -338,3 +340,31 @@ def register(request):
 @login_required
 def profile(request):
     return render(request, 'store/profile.html')
+
+def search_suggestions(request):
+    query = request.GET.get('q', '').strip()
+
+    if len(query) < 1:
+        return JsonResponse({'results': []})
+
+    products = Product.objects.filter(
+        is_active=True
+    ).filter(
+        Q(name__icontains=query) |
+        Q(brand__name__icontains=query) |
+        Q(model_number__icontains=query)
+    ).select_related(
+        'brand'
+    ).order_by('name')[:6]
+
+    results = []
+
+    for product in products:
+        results.append({
+            'id': product.id,
+            'name': product.name,
+            'brand': product.brand.name,
+            'image': product.image.url if product.image else '',
+        })
+
+    return JsonResponse({'results': results})

@@ -172,88 +172,31 @@
             <p>Explore our collection and find the right one for you.</p>
         </div>
 
-        <form method="GET" action="{% url 'home' %}"
-              class="watch-search-form">
+        <form method="GET"
+              action="{% url 'home' %}"
+              class="watch-search-form"
+              id="watchSearchForm">
 
             <i class="bi bi-search"></i>
 
             <input
                 type="search"
                 name="q"
+                id="watchSearchInput"
                 value="{{ search_query }}"
-                placeholder="Search by watch name or brand..."
+                placeholder="Search by watch name, brand or model..."
                 aria-label="Search watches"
+                autocomplete="off"
             >
 
             <button type="submit">Search</button>
 
-        </form>
-
-        {% if search_query %}
-            <div class="search-results">
-
-                <h3>
-                    Search results for "{{ search_query }}"
-                </h3>
-
-                <div class="row g-4">
-
-                    {% for p in search_results %}
-                    <div class="col-md-6 col-lg-4">
-
-                        <div class="product-card">
-
-                            <!-- Search Result Product Image -->
-                            <a href="{% url 'product_detail' p.id %}"
-                               class="product-detail-link">
-
-                                <div class="product-image">
-                                    {% if p.image %}
-                                        <img src="{{ p.image.url }}"
-                                             alt="{{ p.name }}">
-                                    {% else %}
-                                        <div class="no-product-image">
-                                            <i class="bi bi-watch"></i>
-                                            <span>Image coming soon</span>
-                                        </div>
-                                    {% endif %}
-                                </div>
-
-                            </a>
-
-                            <!-- Search Result Product Information -->
-                            <div class="product-info">
-
-                                <h3>
-                                    <a href="{% url 'product_detail' p.id %}"
-                                       class="product-detail-link">
-                                        {{ p.name }}
-                                    </a>
-                                </h3>
-
-                                <p class="product-brand">
-                                    {{ p.brand.name }}
-                                </p>
-
-                                <p class="product-price">
-                                    Rs. {{ p.price|floatformat:0 }}
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    {% empty %}
-                        <p class="text-center">
-                            No watches found. Try another search.
-                        </p>
-                    {% endfor %}
-
-                </div>
+            <!-- Live Suggestions -->
+            <div class="search-suggestions"
+                 id="searchSuggestions">
             </div>
-        {% endif %}
+
+        </form>
 
     </div>
 </section>
@@ -356,5 +299,131 @@
     </div>
 </section>
 
+
 {% endblock %}
-```
+
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput = document.getElementById('watchSearchInput');
+    const suggestionsBox = document.getElementById('searchSuggestions');
+
+    if (!searchInput || !suggestionsBox) return;
+
+    let debounceTimer;
+
+    searchInput.addEventListener('input', function () {
+
+        const query = this.value.trim();
+
+        clearTimeout(debounceTimer);
+
+        if (query.length === 0) {
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.display = 'none';
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+
+            fetch(`{% url 'search_suggestions' %}?q=${encodeURIComponent(query)}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Search request failed');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+
+                    suggestionsBox.innerHTML = '';
+
+                    if (data.results.length === 0) {
+
+                        suggestionsBox.innerHTML =
+                            '<p class="no-suggestions">No matching watches found.</p>';
+
+                    } else {
+
+                        data.results.forEach(product => {
+
+                            const item = document.createElement('a');
+
+                            item.href = `/product/${product.id}/`;
+                            item.className = 'suggestion-item';
+
+                            const image = document.createElement('img');
+
+                            if (product.image) {
+                                image.src = product.image;
+                                image.alt = product.name;
+                            } else {
+                                image.style.display = 'none';
+                            }
+
+                            const details = document.createElement('div');
+                            details.className = 'suggestion-details';
+
+                            const name = document.createElement('span');
+                            name.className = 'suggestion-name';
+                            name.textContent = product.name;
+
+                            const brand = document.createElement('small');
+                            brand.textContent = product.brand;
+
+                            details.appendChild(name);
+                            details.appendChild(brand);
+
+                            item.appendChild(image);
+                            item.appendChild(details);
+
+                            suggestionsBox.appendChild(item);
+
+                        });
+
+                    }
+
+                    suggestionsBox.style.display = 'block';
+
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                    suggestionsBox.innerHTML =
+                        '<p class="no-suggestions">Unable to load suggestions. Please try again.</p>';
+                    suggestionsBox.style.display = 'block';
+                });
+
+        }, 250);
+
+    });
+
+
+    // Close suggestions when clicking outside
+    document.addEventListener('click', function (event) {
+
+        if (!searchInput.contains(event.target) &&
+            !suggestionsBox.contains(event.target)) {
+
+            suggestionsBox.style.display = 'none';
+
+        }
+
+    });
+
+
+    // Show suggestions again when focusing the search input
+    searchInput.addEventListener('focus', function () {
+
+        if (this.value.trim().length > 0 &&
+            suggestionsBox.innerHTML.trim() !== '') {
+
+            suggestionsBox.style.display = 'block';
+
+        }
+
+    });
+
+});
+</script>
+{% endblock %}
