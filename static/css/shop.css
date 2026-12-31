@@ -291,3 +291,22 @@
     color: #766B60;
     font-size: 14px;
 }
+
+.product-detail-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.shop-product-info h3 a {
+    color: #35312D;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.shop-product-info h3 a:hover {
+    color: #C99B50;
+}
+
+.shop-product-image {
+    cursor: pointer;
+}

@@ -192,51 +192,67 @@
 
                         <div class="shop-product-card">
 
+                            <!-- PRODUCT IMAGE -->
+                        <a href="{% url 'product_detail' product.id %}"
+                        class="product-detail-link">
+
                             <div class="shop-product-image">
 
                                 {% if product.image %}
 
-                                <img src="{{ product.image.url }}"
-                                     alt="{{ product.name }}">
+                                    <img src="{{ product.image.url }}"
+                                        alt="{{ product.name }}">
 
                                 {% else %}
 
-                                <i class="bi bi-watch"></i>
+                                    <i class="bi bi-watch"></i>
 
                                 {% endif %}
 
                             </div>
 
+                        </a>
 
-                            <div class="shop-product-info">
+                        <div class="shop-product-info">
 
-                                <p class="product-brand">
-                                    {{ product.brand.name }}
-                                </p>
+                            <!-- BRAND NAME -->
+                            <p class="product-brand">
+                                {{ product.brand.name }}
+                            </p>
 
-                                <h3>{{ product.name }}</h3>
+                            <!-- PRODUCT NAME -->
+                            <h3>
+                                <a href="{% url 'product_detail' product.id %}"
+                                class="product-detail-link">
+                                    {{ product.name }}
+                                </a>
+                            </h3>
 
+                            <!-- PRICE -->
+                            <p class="product-price">
+                                NPR {{ product.price|floatformat:2 }}
+                            </p>
 
-                                <p class="product-price">
-                                        NPR {{ product.price|floatformat:2 }}
-                                    </p>
+                            <!-- STOCK STATUS -->
+                            {% if product.stock > 0 %}
 
-                                    {% if product.stock > 0 %}
+                                <button type="button" class="add-cart-btn">
+                                    <i class="bi bi-cart-plus"></i>
+                                    Add to Cart
+                                </button>
 
-                                    <button type="button" class="add-cart-btn">
-                                        <i class="bi bi-cart-plus"></i>
-                                        Add to Cart
-                                    </button>
+                            {% else %}
 
-                                    {% else %}
+                                <button type="button"
+                                        class="out-stock-btn"
+                                        disabled>
+                                    Out of Stock
+                                </button>
 
-                                    <button type="button" class="out-stock-btn" disabled>
-                                        Out of Stock
-                                    </button>
+                            {% endif %}
 
-                                    {% endif %}
+                        </div>
 
-                            </div>
 
                         </div>
 
