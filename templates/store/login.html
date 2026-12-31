@@ -1,0 +1,126 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | O'Clock{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-page {
+        background: #F5F0E7;
+        min-height: 75vh;
+        padding: 60px 15px;
+    }
+
+    .auth-card {
+        max-width: 460px;
+        margin: auto;
+        background: #FFFFFF;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+    }
+
+    .auth-card h2 {
+        color: #35312D;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .auth-subtitle {
+        text-align: center;
+        color: #8A8177;
+        margin-bottom: 30px;
+    }
+
+    .auth-card label {
+        display: block;
+        margin: 15px 0 7px;
+        color: #35312D;
+        font-weight: 500;
+    }
+
+    .auth-card input {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #D8CFC3;
+        border-radius: 6px;
+    }
+
+    .auth-btn {
+        width: 100%;
+        background: #D9AE68;
+        color: #35312D;
+        border: none;
+        padding: 12px;
+        border-radius: 6px;
+        margin-top: 25px;
+        font-weight: 600;
+    }
+
+    .auth-btn:hover {
+        background: #C99B50;
+    }
+
+    .auth-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .auth-link a {
+        color: #A87935;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .auth-error {
+        color: #B42318;
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-card">
+
+        <h2>Welcome Back</h2>
+        <p class="auth-subtitle">
+            Login to your O'Clock account
+        </p>
+
+        {% if form.errors %}
+            <p class="auth-error">
+                Invalid username or password. Please try again.
+            </p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="{{ form.username.id_for_label }}">
+                Username
+            </label>
+            {{ form.username }}
+
+            <label for="{{ form.password.id_for_label }}">
+                Password
+            </label>
+            {{ form.password }}
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <button type="submit" class="auth-btn">
+                Login
+            </button>
+        </form>
+
+        <div class="auth-link">
+            Don't have an account?
+            <a href="{% url 'register' %}">Create Account</a>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

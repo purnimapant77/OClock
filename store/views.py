@@ -8,6 +8,12 @@ from django.core.paginator import Paginator
 
 from .models import Product, Brand, Category, Cart, CartItem
 
+from django.contrib.auth import login as auth_login
+from django.contrib.auth.views import LoginView, LogoutView
+from .forms import CustomerRegistrationForm
+
+from django.contrib.auth.decorators import login_required
+
 
 def home(request):
     products = Product.objects.filter(
@@ -297,3 +303,38 @@ def product_detail(request, product_id):
         'store/product_detail.html',
         context
     )
+
+
+def register(request):
+
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    if request.method == 'POST':
+        form = CustomerRegistrationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+
+            # Automatically log in the new customer
+            auth_login(request, user)
+
+            messages.success(
+                request,
+                'Your O\'Clock account has been created successfully!'
+            )
+
+            return redirect('home')
+
+    else:
+        form = CustomerRegistrationForm()
+
+    return render(
+        request,
+        'store/register.html',
+        {'form': form}
+    )
+
+@login_required
+def profile(request):
+    return render(request, 'store/profile.html')
