@@ -1,0 +1,186 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="cart-page">
+
+    <div class="cart-heading">
+        <span class="cart-subtitle">YOUR SHOPPING BAG</span>
+        <h1>Shopping Cart</h1>
+        <p>Review your selected watches before checkout.</p>
+    </div>
+
+    {% if cart_items %}
+
+    <div class="cart-layout">
+
+        <div class="cart-items-section">
+
+            <div class="cart-items-heading">
+                <h2>Your Items</h2>
+                <span>{{ cart_items|length }} item(s)</span>
+            </div>
+
+            {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                <div class="cart-product-image">
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}"
+                             alt="{{ item.product.name }}">
+                    {% else %}
+                        <div class="no-cart-image">
+                            <i class="bi bi-watch"></i>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="cart-product-details">
+
+                    <span class="cart-brand">
+                        {{ item.product.brand.name }}
+                    </span>
+
+                    <h3>
+                        <a href="{% url 'product_detail' item.product.id %}">
+                            {{ item.product.name }}
+                        </a>
+                    </h3>
+
+                    <p class="cart-model">
+                        Model: {{ item.product.model_number }}
+                    </p>
+
+                    <div class="quantity-controls">
+
+                        <span>Quantity:</span>
+
+                        <form method="POST" action="{% url 'cart' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input type="hidden" name="action" value="decrease">
+                            <button type="submit"
+                                    class="quantity-btn"
+                                    {% if item.quantity <= 1 %}disabled{% endif %}>
+                                −
+                            </button>
+                        </form>
+
+                        <strong>{{ item.quantity }}</strong>
+
+                        <form method="POST" action="{% url 'cart' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input type="hidden" name="action" value="increase">
+                            <button type="submit"
+                                    class="quantity-btn"
+                                    {% if item.quantity >= item.product.stock %}disabled{% endif %}>
+                                +
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <form method="POST"
+                          action="{% url 'cart' %}"
+                          onsubmit="return confirm('Remove this item from your cart?');">
+
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                        <input type="hidden" name="action" value="remove">
+
+                        <button type="submit" class="remove-item">
+                            <i class="bi bi-trash3"></i>
+                            Remove
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="cart-item-price">
+
+                    <span>Unit Price</span>
+                    <strong>Rs. {{ item.product.price|floatformat:2 }}</strong>
+
+                    <span class="item-total-label">Item Total</span>
+                    <strong class="item-total">
+                        Rs. {{ item.line_total|floatformat:2 }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <a href="{% url 'shop' %}" class="continue-shopping">
+                <i class="bi bi-arrow-left"></i>
+                Continue Shopping
+            </a>
+
+        </div>
+
+        <aside class="cart-summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong>Rs. {{ subtotal|floatformat:2 }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span>Calculated at checkout</span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-total">
+                <span>Total</span>
+                <strong>Rs. {{ subtotal|floatformat:2 }}</strong>
+            </div>
+
+            <p class="checkout-note">
+                Shipping charges will be calculated during checkout.
+            </p>
+
+            <button class="checkout-button" type="button" disabled>
+                Proceed to Checkout
+            </button>
+
+        </aside>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-cart">
+
+        <i class="bi bi-cart-x"></i>
+
+        <h2>Your cart is empty</h2>
+
+        <p>
+            Looks like you haven't added any watches to your cart yet.
+        </p>
+
+        <a href="{% url 'shop' %}" class="empty-cart-button">
+            Explore Collection
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

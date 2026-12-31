@@ -368,3 +368,69 @@ def search_suggestions(request):
         })
 
     return JsonResponse({'results': results})
+
+
+
+
+@login_required
+def cart(request):
+    customer_cart, created = Cart.objects.get_or_create(
+        user=request.user
+    )
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        action = request.POST.get('action')
+
+        cart_item = get_object_or_404(
+            CartItem,
+            id=item_id,
+            cart=customer_cart
+        )
+
+        if action == 'increase':
+            if cart_item.quantity < cart_item.product.stock:
+                cart_item.quantity += 1
+                cart_item.save()
+                messages.success(request, 'Quantity increased.')
+            else:
+                messages.error(
+                    request,
+                    'Sorry, maximum available stock reached.'
+                )
+
+        elif action == 'decrease':
+            if cart_item.quantity > 1:
+                cart_item.quantity -= 1
+                cart_item.save()
+                messages.success(request, 'Quantity decreased.')
+            else:
+                messages.info(
+                    request,
+                    'Quantity cannot be less than 1. Remove the item instead.'
+                )
+
+        elif action == 'remove':
+            cart_item.delete()
+            messages.success(request, 'Item removed from your cart.')
+
+        return redirect('cart')
+
+    cart_items = customer_cart.items.select_related(
+        'product',
+        'product__brand'
+    ).all()
+
+    subtotal = 0
+
+    for item in cart_items:
+        item.line_total = item.product.price * item.quantity
+        subtotal += item.line_total
+
+    context = {
+        'cart': customer_cart,
+        'cart_items': cart_items,
+        'subtotal': subtotal,
+    }
+
+    return render(request, 'store/cart.html', context)

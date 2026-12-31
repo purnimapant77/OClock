@@ -33,5 +33,6 @@ urlpatterns = [
         views.search_suggestions,
         name='search_suggestions'
     ),
+    path('cart/', views.cart, name='cart'),
 ]
 
