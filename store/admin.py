@@ -30,11 +30,12 @@ class CategoryAdmin(admin.ModelAdmin):
 class ProductAdmin(admin.ModelAdmin):
     list_display = (
         'name', 'brand', 'category',
-        'price', 'stock', 'is_active'
+        'price', 'stock', 'is_active', 'is_featured'
     )
-    list_filter = ('brand', 'category', 'is_active')
+    list_filter = (
+        'brand', 'category', 'is_active', 'is_featured'
+    )
     search_fields = ('name', 'model_number')
-
 
 # 4. ORDER ADMIN
 @admin.register(Order)

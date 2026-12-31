@@ -98,7 +98,7 @@
 
         <div class="row g-4">
 
-            {% for p in products|slice:":3" %}
+            {% for p in featured_products %}
             <div class="col-md-6 col-lg-4">
 
                 <div class="product-card">
@@ -140,7 +140,7 @@
             </div>
 
             {% empty %}
-                <p class="text-center">No watches available yet.</p>
+                <p class="text-center">Our featured watches will be available soon.</p>
             {% endfor %}
 
         </div>

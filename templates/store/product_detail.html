@@ -1,0 +1,193 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | O'Clock{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/product_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="product-detail-page">
+
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <div class="product-breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'shop' %}">Shop</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </div>
+
+        <!-- Product Information -->
+        <div class="row g-5 product-main">
+
+            <!-- Product Image -->
+            <div class="col-lg-6">
+                <div class="product-image-container">
+
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}"
+                             alt="{{ product.name }}"
+                             class="product-detail-image">
+                    {% else %}
+                        <div class="product-no-image">
+                            <i class="bi bi-watch"></i>
+                            <p>Image not available</p>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-lg-6">
+                <div class="product-information">
+
+                    <p class="detail-brand">{{ product.brand.name }}</p>
+
+                    <h1>{{ product.name }}</h1>
+
+                    <p class="detail-model">
+                        Model No: {{ product.model_number }}
+                    </p>
+
+                    <h2 class="detail-price">
+                        Rs. {{ product.price }}
+                    </h2>
+
+                    <div class="detail-divider"></div>
+
+                    <div class="detail-description">
+                        <h5>Product Description</h5>
+                        <p>
+                            {{ product.description|default:"No product description available." }}
+                        </p>
+                    </div>
+
+                    <div class="detail-stock">
+                        {% if product.stock > 0 %}
+                            <span class="stock-available">
+                                <i class="bi bi-check-circle-fill"></i>
+                                In Stock ({{ product.stock }} available)
+                            </span>
+                        {% else %}
+                            <span class="stock-unavailable">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Out of Stock
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Add to Cart Form: functionality will be connected next -->
+                    <form method="POST" class="add-to-cart-form">
+                        {% csrf_token %}
+
+                        <div class="quantity-section">
+                            <label for="quantity">Quantity</label>
+
+                            <input type="number"
+                                   id="quantity"
+                                   name="quantity"
+                                   value="1"
+                                   min="1"
+                                   max="{{ product.stock }}"
+                                   {% if product.stock == 0 %}disabled{% endif %}>
+                        </div>
+
+                        <button type="submit"
+                                class="detail-add-cart-btn"
+                                {% if product.stock == 0 %}disabled{% endif %}>
+                            <i class="bi bi-cart-plus"></i>
+                            Add to Cart
+                        </button>
+                    </form>
+
+                    <div class="detail-extra-info">
+                        <p>
+                            <i class="bi bi-truck"></i>
+                            Delivery available all over Nepal
+                        </p>
+                        <p>
+                            <i class="bi bi-shield-check"></i>
+                            Shop with confidence at O'Clock
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Related Products -->
+        <section class="related-products">
+
+            <div class="related-heading">
+                <p>YOU MAY ALSO LIKE</p>
+                <h2>Related Watches</h2>
+            </div>
+
+            <div class="row g-4">
+
+                {% for related in related_products %}
+                    <div class="col-6 col-md-3">
+
+                        <div class="related-product-card">
+
+                            <a href="{% url 'product_detail' related.id %}"
+                               class="related-image-link">
+
+                                {% if related.image %}
+                                    <img src="{{ related.image.url }}"
+                                         alt="{{ related.name }}">
+                                {% else %}
+                                    <div class="related-no-image">
+                                        <i class="bi bi-watch"></i>
+                                    </div>
+                                {% endif %}
+
+                            </a>
+
+                            <div class="related-product-info">
+                                <p>{{ related.brand.name }}</p>
+
+                                <h5>
+                                    <a href="{% url 'product_detail' related.id %}">
+                                        {{ related.name }}
+                                    </a>
+                                </h5>
+
+                                <span>Rs. {{ related.price }}</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <p class="no-related-products">
+                            No related watches available at the moment.
+                        </p>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <div class="continue-shopping">
+            <a href="{% url 'shop' %}">
+                <i class="bi bi-arrow-left"></i>
+                Continue Shopping
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

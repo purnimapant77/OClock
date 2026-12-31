@@ -3,14 +3,25 @@ from django.shortcuts import render
 from django.db.models import Q
 from .models import Product, Brand, Category
 from django.core.paginator import Paginator
+from django.shortcuts import render, get_object_or_404
+
 
 
 def home(request):
+    # All active products (used for other homepage features)
     products = Product.objects.filter(
         is_active=True
     ).select_related(
         'brand', 'category'
     ).order_by('-created_at')[:8]
+
+    # Only active and featured products
+    featured_products = Product.objects.filter(
+        is_active=True,
+        is_featured=True
+    ).select_related(
+        'brand', 'category'
+    ).order_by('-created_at')
 
     brands = Brand.objects.filter(
         is_active=True
@@ -34,6 +45,7 @@ def home(request):
 
     context = {
         'products': products,
+        'featured_products': featured_products,
         'brands': brands,
         'search_query': search_query,
         'search_results': search_results,
@@ -121,3 +133,30 @@ def shop(request):
     }
 
     return render(request, 'store/shop.html', context)
+
+def product_detail(request, product_id):
+    product = get_object_or_404(
+        Product.objects.select_related('brand', 'category'),
+        id=product_id,
+        is_active=True
+    )
+
+    related_products = Product.objects.filter(
+        is_active=True,
+        category=product.category
+    ).exclude(
+        id=product.id
+    ).select_related(
+        'brand', 'category'
+    )[:4]
+
+    context = {
+        'product': product,
+        'related_products': related_products,
+    }
+
+    return render(
+        request,
+        'store/product_detail.html',
+        context
+    )
