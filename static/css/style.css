@@ -890,3 +890,21 @@ body {
     }
 }
 
+.product-detail-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.product-info h3 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.product-info h3 a:hover {
+    color: #C99B50;
+}
+
+.product-image {
+    cursor: pointer;
+}

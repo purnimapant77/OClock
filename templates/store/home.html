@@ -1,3 +1,4 @@
+```html
 {% extends 'base.html' %}
 
 {% block content %}
@@ -52,7 +53,6 @@
 
 
 <!-- FEATURED BRANDS -->
-
 <section class="featured-brands-section" id="featured-brands">
     <div class="container">
 
@@ -66,7 +66,8 @@
 
             {% for brand in brands %}
             <div class="col-6 col-md">
-                <a href="#" class="brand-card">
+                <a href="{% url 'shop' %}?brand={{ brand.id }}"
+                   class="brand-card">
 
                     {% if brand.logo %}
                         <img src="{{ brand.logo.url }}"
@@ -104,22 +105,32 @@
                 <div class="product-card">
 
                     <!-- Product Image -->
-                    <div class="product-image">
-                        {% if p.image %}
-                            <img src="{{ p.image.url }}"
-                                 alt="{{ p.name }}">
-                        {% else %}
-                            <div class="no-product-image">
-                                <i class="bi bi-watch"></i>
-                                <span>Image coming soon</span>
-                            </div>
-                        {% endif %}
-                    </div>
+                    <a href="{% url 'product_detail' p.id %}"
+                       class="product-detail-link">
+
+                        <div class="product-image">
+                            {% if p.image %}
+                                <img src="{{ p.image.url }}"
+                                     alt="{{ p.name }}">
+                            {% else %}
+                                <div class="no-product-image">
+                                    <i class="bi bi-watch"></i>
+                                    <span>Image coming soon</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    </a>
 
                     <!-- Product Information -->
                     <div class="product-info">
 
-                        <h3>{{ p.name }}</h3>
+                        <h3>
+                            <a href="{% url 'product_detail' p.id %}"
+                               class="product-detail-link">
+                                {{ p.name }}
+                            </a>
+                        </h3>
 
                         <p class="product-brand">
                             {{ p.brand.name }}
@@ -129,7 +140,8 @@
                             Rs. {{ p.price|floatformat:0 }}
                         </p>
 
-                        <a href="#" class="add-cart-button">
+                        <a href="{% url 'product_detail' p.id %}"
+                           class="add-cart-button">
                             <i class="bi bi-cart-plus"></i>
                             Add to Cart
                         </a>
@@ -140,7 +152,9 @@
             </div>
 
             {% empty %}
-                <p class="text-center">Our featured watches will be available soon.</p>
+                <p class="text-center">
+                    Our featured watches will be available soon.
+                </p>
             {% endfor %}
 
         </div>
@@ -177,6 +191,7 @@
 
         {% if search_query %}
             <div class="search-results">
+
                 <h3>
                     Search results for "{{ search_query }}"
                 </h3>
@@ -185,29 +200,49 @@
 
                     {% for p in search_results %}
                     <div class="col-md-6 col-lg-4">
+
                         <div class="product-card">
 
-                            <div class="product-image">
-                                {% if p.image %}
-                                    <img src="{{ p.image.url }}"
-                                         alt="{{ p.name }}">
-                                {% else %}
-                                    <div class="no-product-image">
-                                        <i class="bi bi-watch"></i>
-                                        <span>Image coming soon</span>
-                                    </div>
-                                {% endif %}
-                            </div>
+                            <!-- Search Result Product Image -->
+                            <a href="{% url 'product_detail' p.id %}"
+                               class="product-detail-link">
 
+                                <div class="product-image">
+                                    {% if p.image %}
+                                        <img src="{{ p.image.url }}"
+                                             alt="{{ p.name }}">
+                                    {% else %}
+                                        <div class="no-product-image">
+                                            <i class="bi bi-watch"></i>
+                                            <span>Image coming soon</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                            </a>
+
+                            <!-- Search Result Product Information -->
                             <div class="product-info">
-                                <h3>{{ p.name }}</h3>
-                                <p class="product-brand">{{ p.brand.name }}</p>
+
+                                <h3>
+                                    <a href="{% url 'product_detail' p.id %}"
+                                       class="product-detail-link">
+                                        {{ p.name }}
+                                    </a>
+                                </h3>
+
+                                <p class="product-brand">
+                                    {{ p.brand.name }}
+                                </p>
+
                                 <p class="product-price">
                                     Rs. {{ p.price|floatformat:0 }}
                                 </p>
+
                             </div>
 
                         </div>
+
                     </div>
 
                     {% empty %}
@@ -224,6 +259,7 @@
 </section>
 
 
+<!-- SHOP BY CATEGORY -->
 <section class="shop-category-section" id="shop-by-category">
     <div class="container">
 
@@ -238,9 +274,12 @@
         </p>
 
         <div class="row g-4 justify-content-center">
+
             {% for category in categories %}
             <div class="col-6 col-md-4 col-lg">
-                <a href="#" class="category-card">
+
+                <a href="{% url 'shop' %}?category={{ category.id }}"
+                   class="category-card">
 
                     <div class="category-image">
                         {% if category.image %}
@@ -254,25 +293,33 @@
                     </div>
 
                     <div class="category-info">
+
                         <h3>{{ category.name }}</h3>
+
                         <span>
                             Explore Collection
                             <i class="bi bi-arrow-right"></i>
                         </span>
+
                     </div>
 
                 </a>
+
             </div>
+
             {% empty %}
-                <p class="text-center">No categories available yet.</p>
+                <p class="text-center">
+                    No categories available yet.
+                </p>
             {% endfor %}
+
         </div>
 
     </div>
 </section>
 
 
-<!-- Newsletter Section -->
+<!-- NEWSLETTER SECTION -->
 <section class="newsletter-section">
     <div class="container">
         <div class="newsletter-content">
@@ -309,6 +356,5 @@
     </div>
 </section>
 
-
-
 {% endblock %}
+```
