@@ -1,21 +1,21 @@
 
-from django.shortcuts import render
-from django.db.models import Q
-from .models import Product, Brand, Category
+from django.shortcuts import render, get_object_or_404, redirect
+from django.db.models import Q, Case, When, Value, IntegerField
+from django.db import transaction
+from django.contrib import messages
+from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
-from django.shortcuts import render, get_object_or_404
 
+from .models import Product, Brand, Category, Cart, CartItem
 
 
 def home(request):
-    # All active products (used for other homepage features)
     products = Product.objects.filter(
         is_active=True
     ).select_related(
         'brand', 'category'
     ).order_by('-created_at')[:8]
 
-    # Only active and featured products
     featured_products = Product.objects.filter(
         is_active=True,
         is_featured=True
@@ -55,7 +55,6 @@ def home(request):
     return render(request, 'store/home.html', context)
 
 
-
 def shop(request):
     products = Product.objects.filter(
         is_active=True
@@ -71,7 +70,6 @@ def shop(request):
         is_active=True
     ).order_by('name')
 
-    # Brand filter
     selected_brands = request.GET.getlist('brand')
 
     if selected_brands:
@@ -79,7 +77,6 @@ def shop(request):
             brand__id__in=selected_brands
         )
 
-    # Category filter
     selected_categories = request.GET.getlist('category')
 
     if selected_categories:
@@ -87,7 +84,6 @@ def shop(request):
             category__id__in=selected_categories
         )
 
-    # Price filter
     price = request.GET.get('price', 'all')
 
     if price == '10000':
@@ -103,7 +99,6 @@ def shop(request):
     elif price == 'above':
         products = products.filter(price__gt=40000)
 
-    # Sorting
     sort = request.GET.get('sort', 'name')
 
     if sort == 'price_low':
@@ -116,9 +111,7 @@ def shop(request):
         products = products.order_by('name')
 
     paginator = Paginator(products, 8)
-
     page_number = request.GET.get('page')
-
     page_obj = paginator.get_page(page_number)
 
     context = {
@@ -134,6 +127,7 @@ def shop(request):
 
     return render(request, 'store/shop.html', context)
 
+
 def product_detail(request, product_id):
     product = get_object_or_404(
         Product.objects.select_related('brand', 'category'),
@@ -141,14 +135,157 @@ def product_detail(request, product_id):
         is_active=True
     )
 
-    related_products = Product.objects.filter(
-        is_active=True,
-        category=product.category
-    ).exclude(
-        id=product.id
-    ).select_related(
-        'brand', 'category'
-    )[:4]
+    # Handle Add to Cart
+    if request.method == 'POST':
+
+        action = request.POST.get('action')
+
+        if action == 'add_to_cart':
+
+            # Customer must be logged in
+            if not request.user.is_authenticated:
+                return redirect_to_login(request.get_full_path())
+
+            # Read and validate quantity
+            try:
+                quantity = int(request.POST.get('quantity', 1))
+            except (ValueError, TypeError):
+                messages.error(request, 'Please enter a valid quantity.')
+                return redirect('product_detail', product_id=product.id)
+
+            if quantity < 1:
+                messages.error(request, 'Quantity must be at least 1.')
+                return redirect('product_detail', product_id=product.id)
+
+            with transaction.atomic():
+
+                # Lock the product while checking stock
+                product = Product.objects.select_for_update().get(
+                    id=product_id,
+                    is_active=True
+                )
+
+                if product.stock < 1:
+                    messages.error(
+                        request,
+                        'Sorry, this product is currently out of stock.'
+                    )
+                    return redirect(
+                        'product_detail',
+                        product_id=product.id
+                    )
+
+                if quantity > product.stock:
+                    messages.error(
+                        request,
+                        f'Only {product.stock} item(s) are currently available.'
+                    )
+                    return redirect(
+                        'product_detail',
+                        product_id=product.id
+                    )
+
+                # Find or create the customer's cart
+                cart, created = Cart.objects.get_or_create(
+                    user=request.user
+                )
+
+                # Find or create the cart item
+                cart_item, item_created = CartItem.objects.get_or_create(
+                    cart=cart,
+                    product=product,
+                    defaults={'quantity': quantity}
+                )
+
+                if not item_created:
+
+                    new_quantity = cart_item.quantity + quantity
+
+                    if new_quantity > product.stock:
+                        messages.error(
+                            request,
+                            f'Your cart already contains {cart_item.quantity}. '
+                            f'Only {product.stock} item(s) are available in total.'
+                        )
+                        return redirect(
+                            'product_detail',
+                            product_id=product.id
+                        )
+
+                    cart_item.quantity = new_quantity
+                    cart_item.save(update_fields=['quantity'])
+
+            messages.success(
+                request,
+                f'{product.name} has been added to your cart.'
+            )
+
+            return redirect(
+                'product_detail',
+                product_id=product.id
+            )
+
+        elif action == 'buy_now':
+            messages.info(
+                request,
+                'Buy Now will be available after we complete checkout.'
+            )
+            return redirect(
+                'product_detail',
+                product_id=product.id
+            )
+
+    # Related watches: same brand/category first
+    related_products = list(
+        Product.objects.filter(
+            is_active=True
+        ).exclude(
+            id=product.id
+        ).filter(
+            Q(brand=product.brand) |
+            Q(category=product.category)
+        ).select_related(
+            'brand', 'category'
+        ).annotate(
+            priority=Case(
+                When(
+                    brand=product.brand,
+                    category=product.category,
+                    then=Value(1)
+                ),
+                When(
+                    brand=product.brand,
+                    then=Value(2)
+                ),
+                When(
+                    category=product.category,
+                    then=Value(3)
+                ),
+                default=Value(4),
+                output_field=IntegerField()
+            )
+        ).order_by(
+            'priority', '-created_at'
+        )[:4]
+    )
+
+    # Fill remaining spaces with other active watches
+    if len(related_products) < 4:
+
+        existing_ids = [item.id for item in related_products]
+        existing_ids.append(product.id)
+
+        extra_products = Product.objects.filter(
+            is_active=True
+        ).exclude(
+            id__in=existing_ids
+        ).select_related(
+            'brand', 'category'
+        ).order_by('-created_at')[
+            :4 - len(related_products)
+        ]
+
+        related_products.extend(extra_products)
 
     context = {
         'product': product,

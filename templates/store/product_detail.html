@@ -69,19 +69,45 @@
                         </p>
                     </div>
 
+                    
                     <div class="detail-stock">
-                        {% if product.stock > 0 %}
-                            <span class="stock-available">
-                                <i class="bi bi-check-circle-fill"></i>
-                                In Stock ({{ product.stock }} available)
-                            </span>
-                        {% else %}
+                        {% if product.stock == 0 %}
                             <span class="stock-unavailable">
                                 <i class="bi bi-x-circle-fill"></i>
                                 Out of Stock
                             </span>
+
+                        {% elif product.stock <= 5 %}
+                            <span class="stock-low">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                Only {{ product.stock }} left in stock!
+                            </span>
+
+                        {% else %}
+                            <span class="stock-available">
+                                <i class="bi bi-check-circle-fill"></i>
+                                In Stock
+                            </span>
                         {% endif %}
                     </div>
+                    {% if product.specifications %}
+                        <div class="detail-specifications">
+
+                            <h5>Watch Specifications</h5>
+
+                            <table class="specifications-table">
+                                <tbody>
+                                    {% for key, value in product.specifications.items %}
+                                        <tr>
+                                            <th>{{ key }}</th>
+                                            <td>{{ value }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    {% endif %}
 
                     <!-- Add to Cart Form: functionality will be connected next -->
                     <form method="POST" class="add-to-cart-form">
@@ -91,20 +117,36 @@
                             <label for="quantity">Quantity</label>
 
                             <input type="number"
-                                   id="quantity"
-                                   name="quantity"
-                                   value="1"
-                                   min="1"
-                                   max="{{ product.stock }}"
-                                   {% if product.stock == 0 %}disabled{% endif %}>
+                                id="quantity"
+                                name="quantity"
+                                value="1"
+                                min="1"
+                                max="{{ product.stock }}"
+                                required
+                                {% if product.stock == 0 %}disabled{% endif %}>
                         </div>
 
-                        <button type="submit"
-                                class="detail-add-cart-btn"
-                                {% if product.stock == 0 %}disabled{% endif %}>
-                            <i class="bi bi-cart-plus"></i>
-                            Add to Cart
-                        </button>
+                        <div class="detail-action-buttons">
+
+                            <button type="submit"
+                                    name="action"
+                                    value="add_to_cart"
+                                    class="detail-add-cart-btn"
+                                    {% if product.stock == 0 %}disabled{% endif %}>
+                                <i class="bi bi-cart-plus"></i>
+                                Add to Cart
+                            </button>
+
+                            <button type="submit"
+                                    name="action"
+                                    value="buy_now"
+                                    class="detail-buy-now-btn"
+                                    {% if product.stock == 0 %}disabled{% endif %}>
+                                <i class="bi bi-lightning-fill"></i>
+                                Buy Now
+                            </button>
+
+                        </div>
                     </form>
 
                     <div class="detail-extra-info">
