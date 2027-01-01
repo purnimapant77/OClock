@@ -4,6 +4,12 @@
 
 {% block title %}{{ product.name }} | O'Clock{% endblock %}
 
+<!-- SEO-->
+{% block meta_description %}
+Shop {{ product.name }} by {{ product.brand.name }} at O'Clock Nepal. {{ product.description|default:"Explore elegant watches and discover your time with O'Clock."|striptags|truncatechars:100 }}
+{% endblock %}
+
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/product_detail.css' %}">
 {% endblock %}
