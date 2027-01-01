@@ -6,7 +6,11 @@ from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 
-from .models import Product, Brand, Category, Cart, CartItem
+from .models import (
+    Product, Brand, Category,
+    Cart, CartItem,
+    Order, OrderItem, Payment
+)
 
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.views import LoginView, LogoutView
@@ -434,3 +438,160 @@ def cart(request):
     }
 
     return render(request, 'store/cart.html', context)
+
+
+
+@login_required
+def checkout(request):
+    customer_cart = get_object_or_404(
+        Cart,
+        user=request.user
+    )
+
+    cart_items = customer_cart.items.select_related(
+        'product',
+        'product__brand'
+    ).all()
+
+    if not cart_items.exists():
+        messages.warning(
+            request,
+            'Your cart is empty. Add products before checkout.'
+        )
+        return redirect('shop')
+
+    subtotal = 0
+
+    for item in cart_items:
+        item.line_total = item.product.price * item.quantity
+        subtotal += item.line_total
+
+    shipping_fee = 0
+    total_amount = subtotal + shipping_fee
+
+    if request.method == 'POST':
+
+        full_name = request.POST.get('full_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        shipping_address = request.POST.get(
+            'shipping_address', ''
+        ).strip()
+        payment_method = request.POST.get('payment_method')
+
+        if not all([
+            full_name,
+            email,
+            phone,
+            shipping_address
+        ]):
+            messages.error(
+                request,
+                'Please fill in all delivery details.'
+            )
+            return redirect('checkout')
+
+        if payment_method not in ['Khalti', 'COD']:
+            messages.error(
+                request,
+                'Please select a valid payment method.'
+            )
+            return redirect('checkout')
+
+        with transaction.atomic():
+
+            locked_items = list(
+                CartItem.objects.select_for_update()
+                .filter(cart=customer_cart)
+                .select_related('product')
+            )
+
+            if not locked_items:
+                messages.error(request, 'Your cart is empty.')
+                return redirect('shop')
+
+            # Check stock again before creating the order.
+            for item in locked_items:
+                product = Product.objects.select_for_update().get(
+                    id=item.product_id
+                )
+
+                if not product.is_active or product.stock < item.quantity:
+                    messages.error(
+                        request,
+                        f'{product.name} is unavailable or has insufficient stock.'
+                    )
+                    return redirect('cart')
+
+            # Create order
+            order = Order.objects.create(
+                user=request.user,
+                full_name=full_name,
+                email=email,
+                phone=phone,
+                shipping_address=shipping_address,
+                subtotal=subtotal,
+                shipping_fee=shipping_fee,
+                total_amount=total_amount
+            )
+
+            # Create order items
+            for item in locked_items:
+
+                product = Product.objects.get(
+                    id=item.product_id
+                )
+
+                OrderItem.objects.create(
+                    order=order,
+                    product=product,
+                    quantity=item.quantity,
+                    unit_price=product.price
+                )
+
+                # COD orders reserve stock immediately.
+                # Khalti stock will be updated after successful payment.
+                if payment_method == 'COD':
+                    product.stock -= item.quantity
+                    product.save(update_fields=['stock'])
+
+            # Create payment record
+            Payment.objects.create(
+                order=order,
+                payment_method=payment_method,
+                amount=total_amount,
+                status='Pending'
+            )
+
+            # Clear cart immediately for COD orders.
+            # Keep it for Khalti until payment is verified.
+            if payment_method == 'COD':
+                customer_cart.items.all().delete()
+
+        if payment_method == 'Khalti':
+            messages.info(
+                request,
+                'Your order has been created. Khalti payment integration is our next step.'
+            )
+            return redirect('checkout')
+
+        messages.success(
+            request,
+            f'Order #{order.id} placed successfully!'
+        )
+
+        return redirect('home')
+
+    context = {
+        'cart_items': cart_items,
+        'subtotal': subtotal,
+        'shipping_fee': shipping_fee,
+        'total_amount': total_amount,
+    }
+
+    return render(
+        request,
+        'store/checkout.html',
+        context
+    )
+
