@@ -1,4 +1,4 @@
-```html
+
 {% extends 'base.html' %}
 
 {% block content %}
@@ -8,9 +8,7 @@
     <div class="container">
         <div class="row align-items-center">
 
-            <!-- Hero Text -->
             <div class="col-lg-6 hero-content">
-
                 <p class="hero-subtitle">
                     TIMELESS ELEGANCE
                     <span></span>
@@ -34,10 +32,8 @@
                     <span></span>
                     <span></span>
                 </div>
-
             </div>
 
-            <!-- Hero Image -->
             <div class="col-lg-6">
                 <div class="hero-image">
                     <img
@@ -104,7 +100,6 @@
 
                 <div class="product-card">
 
-                    <!-- Product Image -->
                     <a href="{% url 'product_detail' p.id %}"
                        class="product-detail-link">
 
@@ -122,7 +117,6 @@
 
                     </a>
 
-                    <!-- Product Information -->
                     <div class="product-info">
 
                         <h3>
@@ -191,7 +185,6 @@
 
             <button type="submit">Search</button>
 
-            <!-- Live Suggestions -->
             <div class="search-suggestions"
                  id="searchSuggestions">
             </div>
@@ -278,12 +271,19 @@
                 exclusive updates and special offers.
             </p>
 
-            <form class="newsletter-form">
+            <!-- Newsletter Subscription Form -->
+            <form class="newsletter-form"
+                  method="POST"
+                  action="{% url 'newsletter_subscribe' %}">
+
+                {% csrf_token %}
+
                 <input
                     type="email"
                     name="email"
                     placeholder="Enter your email address"
                     aria-label="Email address"
+                    autocomplete="email"
                     required
                 >
 
@@ -291,6 +291,7 @@
                     Subscribe
                     <i class="bi bi-arrow-right"></i>
                 </button>
+
             </form>
 
             <small>Stay connected with O'Clock.</small>
@@ -399,7 +400,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Close suggestions when clicking outside
     document.addEventListener('click', function (event) {
 
         if (!searchInput.contains(event.target) &&
@@ -412,7 +412,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Show suggestions again when focusing the search input
     searchInput.addEventListener('focus', function () {
 
         if (this.value.trim().length > 0 &&

@@ -9,7 +9,8 @@ from django.core.paginator import Paginator
 from .models import (
     Product, Brand, Category,
     Cart, CartItem,
-    Order, OrderItem, Payment
+    Order, OrderItem, Payment,
+    NewsletterSubscriber
 )
 
 from django.contrib.auth import login as auth_login
@@ -23,6 +24,8 @@ from django.http import JsonResponse
 import re
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+
+from django.core.mail import send_mail
 
 
 def home(request):
@@ -646,4 +649,126 @@ def checkout(request):
         context
     )
 
+@login_required
+def add_to_cart(request, product_id):
 
+    if request.method != 'POST':
+        return redirect('shop')
+
+    with transaction.atomic():
+
+        product = get_object_or_404(
+            Product.objects.select_for_update(),
+            id=product_id,
+            is_active=True
+        )
+
+        if product.stock < 1:
+            messages.error(
+                request,
+                'Sorry, this watch is currently out of stock.'
+            )
+            return redirect('shop')
+
+        customer_cart, created = Cart.objects.get_or_create(
+            user=request.user
+        )
+
+        cart_item, item_created = CartItem.objects.get_or_create(
+            cart=customer_cart,
+            product=product,
+            defaults={'quantity': 1}
+        )
+
+        if not item_created:
+            if cart_item.quantity >= product.stock:
+                messages.error(
+                    request,
+                    'Maximum available stock already reached in your cart.'
+                )
+                return redirect('shop')
+
+            cart_item.quantity += 1
+            cart_item.save(update_fields=['quantity'])
+
+    messages.success(
+        request,
+        f'{product.name} has been added to your cart!'
+    )
+
+    return redirect('shop')
+
+
+def newsletter_subscribe(request):
+
+    if request.method != 'POST':
+        return redirect('home')
+
+    email = request.POST.get('email', '').strip().lower()
+
+    # Validate email
+    try:
+        validate_email(email)
+    except ValidationError:
+        messages.error(
+            request,
+            'Please enter a valid email address.'
+        )
+        return redirect('home')
+
+    # Check whether the email already exists
+    subscriber, created = NewsletterSubscriber.objects.get_or_create(
+        email=email
+    )
+
+    if not created:
+
+        if subscriber.is_active:
+            messages.info(
+                request,
+                'You are already subscribed to our newsletter.'
+            )
+            return redirect('home')
+
+        # Reactivate an inactive subscription
+        subscriber.is_active = True
+        subscriber.unsubscribed_at = None
+        subscriber.save(
+            update_fields=['is_active', 'unsubscribed_at']
+        )
+
+    # Send welcome email
+    subject = "Welcome to O'Clock Newsletter!"
+
+    message = (
+        "Hello!\n\n"
+        "Thank you for subscribing to O'Clock.\n"
+        "Stay connected to discover our latest watches, "
+        "collections and updates.\n\n"
+        "Discover Your Time.\n"
+        "O'Clock Team"
+    )
+
+    try:
+        send_mail(
+            subject,
+            message,
+            None,
+            [email],
+            fail_silently=False
+        )
+
+        messages.success(
+            request,
+            'Thank you for subscribing! '
+            'A welcome email has been sent.'
+        )
+
+    except Exception:
+        messages.warning(
+            request,
+            'You are subscribed, but the welcome email '
+            'could not be sent.'
+        )
+
+    return redirect('home')

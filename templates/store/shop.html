@@ -21,74 +21,52 @@
         </div>
     </div>
 
-
     <!-- SHOP CONTENT -->
     <div class="container shop-container">
 
-        <form method="GET" action="{% url 'shop' %}">
+        <div class="shop-layout">
 
-            <div class="shop-layout">
+            <!-- LEFT: FILTER SIDEBAR -->
+            <aside class="shop-sidebar">
 
-                <!-- LEFT: FILTER SIDEBAR -->
-                <aside class="shop-sidebar">
+                <form method="GET" action="{% url 'shop' %}">
 
                     <!-- BRAND FILTER -->
                     <div class="filter-section">
-
                         <h3>Filter by Brand</h3>
 
                         {% for brand in brands %}
-
                         <label class="filter-option">
-
                             <input type="checkbox"
                                    name="brand"
                                    value="{{ brand.id }}"
                                    {% if brand.id|stringformat:"s" in selected_brands %}checked{% endif %}>
-
                             {{ brand.name }}
-
                         </label>
-
                         {% empty %}
-
                         <p>No brands available.</p>
-
                         {% endfor %}
-
                     </div>
-
 
                     <!-- CATEGORY FILTER -->
                     <div class="filter-section">
-
                         <h3>Filter by Category</h3>
 
                         {% for category in categories %}
-
                         <label class="filter-option">
-
                             <input type="checkbox"
                                    name="category"
                                    value="{{ category.id }}"
                                    {% if category.id|stringformat:"s" in selected_categories %}checked{% endif %}>
-
                             {{ category.name }}
-
                         </label>
-
                         {% empty %}
-
                         <p>No categories available.</p>
-
                         {% endfor %}
-
                     </div>
-
 
                     <!-- PRICE FILTER -->
                     <div class="filter-section">
-
                         <h3>Price Range</h3>
 
                         <label class="filter-option">
@@ -130,11 +108,8 @@
                                    {% if selected_price == 'above' %}checked{% endif %}>
                             Above NPR 40,000
                         </label>
-
                     </div>
 
-
-                    <!-- APPLY FILTER BUTTON -->
                     <button type="submit" class="apply-filter-btn">
                         Apply Filters
                     </button>
@@ -143,18 +118,33 @@
                         Clear All Filters
                     </a>
 
-                </aside>
+                </form>
 
+            </aside>
 
-                <!-- RIGHT: PRODUCT COLLECTION -->
-                <main class="shop-products">
+            <!-- RIGHT: PRODUCT COLLECTION -->
+            <main class="shop-products">
 
-                    <!-- PRODUCT TOOLBAR -->
-                    <div class="product-toolbar">
+                <!-- PRODUCT TOOLBAR -->
+                <div class="product-toolbar">
 
-                        <p>
-                            Showing {{ products|length }} products
-                        </p>
+                    <p>
+                        Showing {{ products|length }} products
+                    </p>
+
+                    <form method="GET" action="{% url 'shop' %}">
+
+                        {% for brand_id in selected_brands %}
+                            <input type="hidden" name="brand" value="{{ brand_id }}">
+                        {% endfor %}
+
+                        {% for category_id in selected_categories %}
+                            <input type="hidden" name="category" value="{{ category_id }}">
+                        {% endfor %}
+
+                        <input type="hidden"
+                               name="price"
+                               value="{{ selected_price }}">
 
                         <select name="sort"
                                 class="shop-sort"
@@ -182,31 +172,27 @@
 
                         </select>
 
-                    </div>
+                    </form>
 
+                </div>
 
-                    <!-- PRODUCT GRID -->
-                    <div class="shop-product-grid">
+                <!-- PRODUCT GRID -->
+                <div class="shop-product-grid">
 
-                        {% for product in products %}
+                    {% for product in products %}
 
-                        <div class="shop-product-card">
+                    <div class="shop-product-card">
 
-                            <!-- PRODUCT IMAGE -->
                         <a href="{% url 'product_detail' product.id %}"
-                        class="product-detail-link">
+                           class="product-detail-link">
 
                             <div class="shop-product-image">
 
                                 {% if product.image %}
-
                                     <img src="{{ product.image.url }}"
-                                        alt="{{ product.name }}">
-
+                                         alt="{{ product.name }}">
                                 {% else %}
-
                                     <i class="bi bi-watch"></i>
-
                                 {% endif %}
 
                             </div>
@@ -215,31 +201,34 @@
 
                         <div class="shop-product-info">
 
-                            <!-- BRAND NAME -->
                             <p class="product-brand">
                                 {{ product.brand.name }}
                             </p>
 
-                            <!-- PRODUCT NAME -->
                             <h3>
                                 <a href="{% url 'product_detail' product.id %}"
-                                class="product-detail-link">
+                                   class="product-detail-link">
                                     {{ product.name }}
                                 </a>
                             </h3>
 
-                            <!-- PRICE -->
                             <p class="product-price">
                                 NPR {{ product.price|floatformat:2 }}
                             </p>
 
-                            <!-- STOCK STATUS -->
                             {% if product.stock > 0 %}
 
-                                <button type="button" class="add-cart-btn">
-                                    <i class="bi bi-cart-plus"></i>
-                                    Add to Cart
-                                </button>
+                                <form method="POST"
+                                      action="{% url 'add_to_cart' product.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="add-cart-btn">
+                                        <i class="bi bi-cart-plus"></i>
+                                        Add to Cart
+                                    </button>
+
+                                </form>
 
                             {% else %}
 
@@ -253,48 +242,46 @@
 
                         </div>
 
-
-                        </div>
-
-                        {% empty %}
-
-                        <p class="no-products">
-                            No watches match your selected filters.
-                        </p>
-
-                        {% endfor %}
-
                     </div>
 
-                    {% if page_obj.has_other_pages %}
+                    {% empty %}
 
-                        <div class="shop-pagination">
+                    <p class="no-products">
+                        No watches match your selected filters.
+                    </p>
 
-                            {% if page_obj.has_previous %}
-                            <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">
-                                <i class="bi bi-chevron-left"></i> Previous
-                            </a>
-                            {% endif %}
+                    {% endfor %}
 
-                            <span>
-                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-                            </span>
+                </div>
 
-                            {% if page_obj.has_next %}
-                            <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">
-                                Next <i class="bi bi-chevron-right"></i>
-                            </a>
-                            {% endif %}
+                <!-- PAGINATION -->
+                {% if page_obj.has_other_pages %}
 
-                        </div>
+                <div class="shop-pagination">
 
-                        {% endif %}
+                    {% if page_obj.has_previous %}
+                    <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                    {% endif %}
 
-                </main>
+                    <span>
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
 
-            </div>
+                    {% if page_obj.has_next %}
+                    <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                    {% endif %}
 
-        </form>
+                </div>
+
+                {% endif %}
+
+            </main>
+
+        </div>
 
     </div>
 
