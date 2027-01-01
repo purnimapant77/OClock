@@ -20,6 +20,10 @@ from django.contrib.auth.decorators import login_required
 
 from django.http import JsonResponse
 
+import re
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+
 
 def home(request):
     products = Product.objects.filter(
@@ -441,6 +445,8 @@ def cart(request):
 
 
 
+
+
 @login_required
 def checkout(request):
     customer_cart = get_object_or_404(
@@ -460,11 +466,13 @@ def checkout(request):
         )
         return redirect('shop')
 
-    subtotal = 0
+    subtotal = sum(
+        item.product.price * item.quantity
+        for item in cart_items
+    )
 
     for item in cart_items:
         item.line_total = item.product.price * item.quantity
-        subtotal += item.line_total
 
     shipping_fee = 0
     total_amount = subtotal + shipping_fee
@@ -479,6 +487,7 @@ def checkout(request):
         ).strip()
         payment_method = request.POST.get('payment_method')
 
+        # Validate required fields
         if not all([
             full_name,
             email,
@@ -491,6 +500,34 @@ def checkout(request):
             )
             return redirect('checkout')
 
+        # Validate email
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(
+                request,
+                'Please enter a valid email address.'
+            )
+            return redirect('checkout')
+
+        # Validate phone number
+        if (
+            not re.fullmatch(r'[0-9+\-\s]{7,20}', phone)
+            or len(re.sub(r'\D', '', phone)) < 7
+        ):
+            messages.error(
+                request,
+                'Please enter a valid phone number.'
+            )
+            return redirect('checkout')
+
+        if len(shipping_address) < 10:
+            messages.error(
+                request,
+                'Please enter a complete delivery address.'
+            )
+            return redirect('checkout')
+
         if payment_method not in ['Khalti', 'COD']:
             messages.error(
                 request,
@@ -498,32 +535,62 @@ def checkout(request):
             )
             return redirect('checkout')
 
+        # Khalti will be connected in the next stage.
+        # Do not create an unpaid order yet.
+        if payment_method == 'Khalti':
+            messages.info(
+                request,
+                'Khalti payment integration is coming next. '
+                'Your cart has not been changed.'
+            )
+            return redirect('checkout')
+
+        # Process Cash on Delivery
         with transaction.atomic():
 
+            # Lock the customer's cart to prevent duplicate orders.
+            locked_cart = Cart.objects.select_for_update().get(
+                user=request.user
+            )
+
             locked_items = list(
-                CartItem.objects.select_for_update()
-                .filter(cart=customer_cart)
-                .select_related('product')
+                locked_cart.items.select_for_update().all()
             )
 
             if not locked_items:
-                messages.error(request, 'Your cart is empty.')
+                messages.warning(
+                    request,
+                    'Your cart is empty.'
+                )
                 return redirect('shop')
 
-            # Check stock again before creating the order.
+            subtotal = 0
+            products = []
+
+            # Lock products and validate stock again.
             for item in locked_items:
+
                 product = Product.objects.select_for_update().get(
                     id=item.product_id
                 )
 
-                if not product.is_active or product.stock < item.quantity:
+                if (
+                    not product.is_active
+                    or product.stock < item.quantity
+                ):
                     messages.error(
                         request,
-                        f'{product.name} is unavailable or has insufficient stock.'
+                        f'{product.name} is unavailable or '
+                        'has insufficient stock.'
                     )
                     return redirect('cart')
 
-            # Create order
+                subtotal += product.price * item.quantity
+                products.append((item, product))
+
+            total_amount = subtotal + shipping_fee
+
+            # Create the order.
             order = Order.objects.create(
                 user=request.user,
                 full_name=full_name,
@@ -535,12 +602,8 @@ def checkout(request):
                 total_amount=total_amount
             )
 
-            # Create order items
-            for item in locked_items:
-
-                product = Product.objects.get(
-                    id=item.product_id
-                )
+            # Create order items and update stock.
+            for item, product in products:
 
                 OrderItem.objects.create(
                     order=order,
@@ -549,31 +612,19 @@ def checkout(request):
                     unit_price=product.price
                 )
 
-                # COD orders reserve stock immediately.
-                # Khalti stock will be updated after successful payment.
-                if payment_method == 'COD':
-                    product.stock -= item.quantity
-                    product.save(update_fields=['stock'])
+                product.stock -= item.quantity
+                product.save(update_fields=['stock'])
 
-            # Create payment record
+            # Create payment record.
             Payment.objects.create(
                 order=order,
-                payment_method=payment_method,
+                payment_method='COD',
                 amount=total_amount,
                 status='Pending'
             )
 
-            # Clear cart immediately for COD orders.
-            # Keep it for Khalti until payment is verified.
-            if payment_method == 'COD':
-                customer_cart.items.all().delete()
-
-        if payment_method == 'Khalti':
-            messages.info(
-                request,
-                'Your order has been created. Khalti payment integration is our next step.'
-            )
-            return redirect('checkout')
+            # Clear customer's cart.
+            locked_cart.items.all().delete()
 
         messages.success(
             request,
@@ -594,4 +645,5 @@ def checkout(request):
         'store/checkout.html',
         context
     )
+
 
