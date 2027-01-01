@@ -45,5 +45,6 @@ urlpatterns = [
         views.newsletter_subscribe,
         name='newsletter_subscribe'
     ),
+    path('about/', views.about, name='about'),
 ]
 

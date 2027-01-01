@@ -772,3 +772,7 @@ def newsletter_subscribe(request):
         )
 
     return redirect('home')
+
+
+def about(request):
+    return render(request, 'store/about.html')

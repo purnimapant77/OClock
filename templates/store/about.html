@@ -1,0 +1,122 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | O'Clock{% endblock %}
+
+{% block meta_description %}
+Learn about O'Clock, your destination for elegant watches from multiple brands. Discover our passion for timeless style and quality.
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="about-hero">
+    <div class="about-hero-content">
+        <p class="about-subtitle">OUR STORY</p>
+        <h1>About O'Clock</h1>
+        <p>
+            More than just keeping time, it's about making
+            every moment count.
+        </p>
+    </div>
+</section>
+
+<section class="about-intro">
+    <div class="about-container">
+        <p class="about-label">WELCOME TO O'CLOCK</p>
+
+        <h2>Discover Your Time.</h2>
+
+        <p>
+            At O'Clock, we believe a watch is more than a
+            device for telling time. It is an expression of
+            personality, style, and individuality.
+        </p>
+
+        <p>
+            Our collection brings together watches from
+            different brands, offering styles for different
+            tastes, occasions, and lifestyles. Whether you
+            prefer a classic design or a modern look, we
+            make it easier to discover a watch that suits you.
+        </p>
+    </div>
+</section>
+
+<section class="about-mission">
+    <div class="about-container about-mission-grid">
+
+        <div>
+            <p class="about-label">WHAT DRIVES US</p>
+            <h2>Our Mission</h2>
+            <p>
+                Our mission is to make discovering and
+                shopping for watches simple and enjoyable
+                by bringing different brands and styles
+                together in one place.
+            </p>
+        </div>
+
+        <div>
+            <p class="about-label">WHERE WE ARE GOING</p>
+            <h2>Our Vision</h2>
+            <p>
+                We aim to become a trusted destination for
+                watch lovers by offering a convenient
+                shopping experience and a collection that
+                celebrates personal style.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<section class="about-why">
+    <div class="about-container">
+
+        <p class="about-label">THE O'CLOCK EXPERIENCE</p>
+        <h2>Why Choose O'Clock?</h2>
+
+        <div class="about-features">
+
+            <div class="about-feature">
+                <h3>Multiple Brands</h3>
+                <p>
+                    Explore watches from different brands
+                    in one convenient place.
+                </p>
+            </div>
+
+            <div class="about-feature">
+                <h3>Styles for Everyone</h3>
+                <p>
+                    Discover different designs to match
+                    your taste and occasions.
+                </p>
+            </div>
+
+            <div class="about-feature">
+                <h3>Easy Shopping</h3>
+                <p>
+                    Browse collections, compare products,
+                    and shop with ease.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="about-ending">
+    <p>TIMELESS STYLE. EVERY MOMENT.</p>
+    <h2>Discover Your Time.</h2>
+    <a href="{% url 'shop' %}" class="about-shop-btn">
+        Explore Our Collection
+    </a>
+</section>
+
+{% endblock %}
