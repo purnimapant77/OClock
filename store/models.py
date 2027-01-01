@@ -267,3 +267,11 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class WebsiteVisit(models.Model):
+    page = models.CharField(max_length=255)
+    visited_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.page} - {self.visited_at}"
