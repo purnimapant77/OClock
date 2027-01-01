@@ -776,3 +776,64 @@ def newsletter_subscribe(request):
 
 def about(request):
     return render(request, 'store/about.html')
+
+def contact(request):
+
+    if request.method == 'POST':
+
+        name = request.POST.get('name', '').strip()
+        email = request.POST.get('email', '').strip()
+        subject = request.POST.get('subject', '').strip()
+        message = request.POST.get('message', '').strip()
+
+        # Validate required fields
+        if not all([name, email, subject, message]):
+            messages.error(
+                request,
+                'Please fill in all fields.'
+            )
+            return redirect('contact')
+
+        # Validate email
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(
+                request,
+                'Please enter a valid email address.'
+            )
+            return redirect('contact')
+
+        # Send contact message
+        try:
+            send_mail(
+                subject=f"O'Clock Contact: {subject}",
+                message=(
+                    f"Name: {name}\n"
+                    f"Email: {email}\n\n"
+                    f"Message:\n{message}"
+                ),
+                from_email=None,
+                recipient_list=[None] if False else [
+                    'purnimapant77@gmail.com'
+                ],
+                fail_silently=False,
+                reply_to=[email]
+            )
+
+            messages.success(
+                request,
+                'Thank you for contacting us! '
+                'Your message has been submitted successfully.'
+            )
+
+        except Exception:
+            messages.error(
+                request,
+                'Sorry, your message could not be sent. '
+                'Please try again later.'
+            )
+
+        return redirect('contact')
+
+    return render(request, 'store/contact.html')
